@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>EFB HUB PERÚ - Financial Excellence</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#38485d",
+                        "outline-variant": "#cdc3d3",
+                        "surface-container-highest": "#e1e3e4",
+                        "primary-fixed": "#efdbff",
+                        "primary": "#440f79",
+                        "secondary-container": "#97f4dd",
+                        "on-tertiary": "#ffffff",
+                        "secondary": "#006b5b",
+                        "on-primary": "#ffffff",
+                        "inverse-primary": "#dab9ff",
+                        "surface-bright": "#f8f9fa",
+                        "on-error": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container": "#edeeef",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed-variant": "#005144",
+                        "surface": "#f8f9fa",
+                        "surface-dim": "#d9dadb",
+                        "on-primary-fixed-variant": "#5c2d91",
+                        "on-background": "#191c1d",
+                        "on-error-container": "#93000a",
+                        "inverse-on-surface": "#f0f1f2",
+                        "primary-fixed-dim": "#dab9ff",
+                        "tertiary-fixed-dim": "#b7c8e1",
+                        "outline": "#7c7482",
+                        "on-surface-variant": "#4b4451",
+                        "on-primary-fixed": "#2a0053",
+                        "tertiary": "#223146",
+                        "surface-variant": "#e1e3e4",
+                        "surface-tint": "#7547ab",
+                        "on-secondary": "#ffffff",
+                        "on-surface": "#191c1d",
+                        "secondary-fixed-dim": "#7ad7c2",
+                        "on-tertiary-fixed": "#0b1c30",
+                        "on-tertiary-container": "#a6b6d0",
+                        "on-secondary-container": "#007261",
+                        "surface-container-low": "#f3f4f5",
+                        "secondary-fixed": "#97f4dd",
+                        "surface-container-high": "#e7e8e9",
+                        "on-tertiary-fixed-variant": "#38485d",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed": "#00201a",
+                        "on-primary-container": "#cda2ff",
+                        "inverse-surface": "#2e3132",
+                        "tertiary-fixed": "#d3e4fe",
+                        "primary-container": "#5c2d91",
+                        "background": "#f8f9fa"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "md": "16px",
+                        "xl": "40px",
+                        "base": "4px",
+                        "gutter": "20px",
+                        "lg": "24px",
+                        "xs": "4px",
+                        "margin-desktop": "32px",
+                        "sm": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Inter"],
+                        "data-mono": ["JetBrains Mono"],
+                        "display": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "title-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F9FAFB;
+            font-family: 'Inter', sans-serif;
+            color: #191C1D;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .resource-card:hover .download-icon {
+            transform: translateY(2px);
+            opacity: 1;
+        }
+        
+        .transition-all-custom {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Shared Components ---
+
+        const SideNavBar = () => {
+            const location = useLocation();
+            const isActive = (path) => location.pathname === path;
+
+            const navItems = [
+                { path: '/', label: 'Home', icon: 'home' },
+                { path: '/dashboard', label: 'National Dashboard', icon: 'dashboard' },
+                { path: '/committees', label: 'Committee Profiles', icon: 'groups' },
+                { path: '/resources', label: 'Resources', icon: 'folder_open' },
+                { path: '/news', label: 'News', icon: 'newspaper' },
+                { path: '/admin', label: 'Admin Panel', icon: 'settings' },
+            ];
+
+            return (
+                <aside className="fixed left-0 top-0 h-screen w-[280px] bg-surface-container-low border-r border-outline-variant flex flex-col py-lg z-50">
+                    <div className="px-6 mb-8">
+                        <h1 className="font-headline-lg text-2xl font-bold text-primary">EFB HUB PERÚ</h1>
+                        <p className="text-xs text-on-surface-variant tracking-wider uppercase">Financial Excellence</p>
+                    </div>
+                    <nav className="flex-1 flex flex-col gap-1">
+                        {navItems.map((item) => (
+                            <Link 
+                                key={item.path}
+                                to={item.path}
+                                className={`flex items-center gap-3 px-4 py-3 transition-all ${
+                                    isActive(item.path) 
+                                    ? 'text-primary font-bold border-r-4 border-primary bg-primary-fixed-dim/20' 
+                                    : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-high'
+                                }`}
+                            >
+                                <span className="material-symbols-outlined">{item.icon}</span>
+                                <span className="text-sm">{item.label}</span>
+                            </Link>
+                        ))}
+                    </nav>
+                    <div className="mt-auto border-t border-outline-variant pt-4 flex flex-col gap-1">
+                        <Link to="/profile" className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-primary transition-colors">
+                            <span className="material-symbols-outlined">account_circle</span>
+                            <span className="text-sm">Profile</span>
+                        </Link>
+                        <button className="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-error transition-colors">
+                            <span className="material-symbols-outlined">logout</span>
+                            <span className="text-sm">Logout</span>
+                        </button>
+                    </div>
+                </aside>
+            );
+        };
+
+        const TopNavBar = ({ title }) => {
+            return (
+                <header className="fixed top-0 right-0 h-16 w-[calc(100%-280px)] bg-surface border-b border-outline-variant flex justify-between items-center px-margin-desktop z-40">
+                    <div className="flex items-center gap-4 flex-1">
+                        <div className="relative w-full max-w-md focus-within:ring-2 focus-within:ring-primary rounded-full">
+                            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+                            <input 
+                                className="w-full bg-surface-container-low border-none rounded-full py-2 pl-10 pr-4 text-sm focus:ring-0" 
+                                placeholder="Search data, audits, or committees..." 
+                                type="text"
+                            />
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-6">
+                        <button className="hover:bg-surface-container p-2 rounded-full relative transition-colors">
+                            <span className="material-symbols-outlined text-on-surface-variant">notifications</span>
+                            <span className="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
+                        </button>
+                        <div className="flex items-center gap-3">
+                            <div className="text-right">
+                                <p className="font-semibold text-sm leading-none">Admin User</p>
+                                <p className="text-xs text-on-surface-variant">National Manager</p>
+                            </div>
+                            <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary">
+                                <span className="material-symbols-outlined">person</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+            );
+        };
+
+        // --- Pages ---
+
+        const HomePage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="ml-[280px] mt-16 p-margin-desktop min-h-screen">
+                    <div className="flex flex-col lg:flex-row gap-gutter mb-xl">
+                        <div className="flex-1">
+                            <h2 className="text-3xl font-bold text-primary mb-2">Dashboard Nacional</h2>
+                            <p className="text-lg text-on-surface-variant">Bienvenido de nuevo. Aquí está el estado actual del cumplimiento financiero institucional.</p>
+                        </div>
+                        <div className="lg:w-1/3 bg-white border border-outline-variant rounded-xl p-lg shadow-sm flex items-center gap-6 relative overflow-hidden">
+                            <div className="absolute top-0 right-0 opacity-10">
+                                <span className="material-symbols-outlined text-9xl" style={{fontSize: '120px'}}>analytics</span>
+                            </div>
+                            <div className="relative flex-1">
+                                <p className="text-xs text-on-surface-variant uppercase mb-1">National Health Score</p>
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-3xl font-bold text-primary">92%</span>
+                                    <span className="text-secondary font-bold flex items-center text-sm">
+                                        <span className="material-symbols-outlined text-sm">arrow_upward</span> +2.4%
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="w-24 h-24 relative">
+                                <svg className="w-full h-full transform -rotate-90">
+                                    <circle className="text-surface-container-high" cx="48" cy="48" fill="transparent" r="40" stroke="currentColor" strokeWidth="8"></circle>
+                                    <circle className="text-primary" cx="48" cy="48" fill="transparent" r="40" stroke="currentColor" strokeDasharray="251.2" strokeDashoffset="20.1" strokeWidth="8"></circle>
+                                </svg>
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                    <span className="material-symbols-outlined text-primary" style={{fontVariationSettings: "'FILL' 1"}}>verified</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-xl">
+                        {[
+                            { label: 'Total Audit Compliance', val: '98.5%', icon: 'assignment_turned_in', color: 'primary', bar: true },
+                            { label: 'Total Standard Fulfillment', val: '452 / 480', icon: 'task_alt', color: 'secondary', sub: 'Improving week over week', subIcon: 'trending_up' },
+                            { label: 'Active Findings', val: '12', icon: 'error_outline', color: 'error', sub: '3 Critical issues require attention', subIcon: 'warning' }
+                        ].map((kpi, i) => (
+                            <div key={i} className="bg-white border border-outline-variant rounded-xl p-lg shadow-sm hover:border-primary/50 transition-all">
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className={`p-2 bg-${kpi.color}-container/30 rounded-lg`}>
+                                        <span className={`material-symbols-outlined text-${kpi.color}`}>{kpi.icon}</span>
+                                    </div>
+                                    <span className="text-on-surface-variant material-symbols-outlined cursor-help">info</span>
+                                </div>
+                                <h3 className="text-xs text-on-surface-variant uppercase mb-1">{kpi.label}</h3>
+                                <p className="text-2xl font-bold text-on-surface">{kpi.val}</p>
+                                {kpi.bar && (
+                                    <div className="mt-4 w-full bg-surface-container rounded-full h-1.5">
+                                        <div className="bg-primary h-1.5 rounded-full" style={{width: '98.5%'}}></div>
+                                    </div>
+                                )}
+                                {kpi.sub && (
+                                    <p className={`text-sm text-${kpi.color} mt-2 flex items-center gap-1`}>
+                                        <span className="material-symbols-outlined text-sm">{kpi.subIcon}</span>
+                                        {kpi.sub}
+                                    </p>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="bento-grid">
+                        <div className="col-span-12 lg:col-span-8 bg-white border border-outline-variant rounded-xl shadow-sm flex flex-col overflow-hidden">
+                            <div className="px-lg py-md border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+                                <h3 className="font-semibold text-lg">Ranking Nacional de Comités</h3>
+                                <Link to="/dashboard" className="text-primary text-sm hover:underline">Ver todos</Link>
+                            </div>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left">
+                                    <thead className="bg-surface-container-high border-b border-outline-variant">
+                                        <tr>
+                                            <th className="px-lg py-sm text-xs text-on-surface-variant uppercase">Posición</th>
+                                            <th className="px-lg py-sm text-xs text-on-surface-variant uppercase">Comité Local</th>
+                                            <th className="px-lg py-sm text-xs text-on-surface-variant uppercase">Puntaje</th>
+                                            <th className="px-lg py-sm text-xs text-on-surface-variant uppercase">Estado</th>
+                                            <th className="px-lg py-sm text-xs text-on-surface-variant uppercase"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-outline-variant">
+                                        {[
+                                            { pos: 1, name: 'Lima', score: '99.2%', status: 'Excellent', color: 'yellow' },
+                                            { pos: 2, name: 'Arequipa', score: '96.8%', status: 'Excellent', color: 'slate' },
+                                            { pos: 3, name: 'Pacífico', score: '94.5%', status: 'Strong', color: 'orange' },
+                                            { pos: 4, name: 'Católica', score: '91.1%', status: 'Strong', color: 'slate' },
+                                            { pos: 5, name: 'Chiclayo', score: '88.4%', status: 'Compliant', color: 'slate' }
+                                        ].map((item) => (
+                                            <tr key={item.pos} className="hover:bg-surface-container transition-colors group cursor-pointer" onClick={() => navigate('/committees')}>
+                                                <td className="px-lg py-md">
+                                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold font-mono text-sm ${item.pos === 1 ? 'bg-yellow-400/20 text-yellow-700' : 'bg-slate-200 text-slate-600'}`}>{item.pos}</div>
+                                                </td>
+                                                <td className="px-lg py-md font-semibold text-primary">{item.name}</td>
+                                                <td className="px-lg py-md font-mono text-sm">{item.score}</td>
+                                                <td className="px-lg py-md">
+                                                    <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-tighter ${item.status === 'Excellent' ? 'bg-secondary-container/30 text-on-secondary-container' : 'bg-primary-fixed-dim/30 text-on-primary-fixed-variant'}`}>{item.status}</span>
+                                                </td>
+                                                <td className="px-lg py-md text-right">
+                                                    <span className="material-symbols-outlined text-primary opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div className="col-span-12 lg:col-span-4 flex flex-col gap-gutter">
+                            <div className="bg-white border border-outline-variant rounded-xl p-lg shadow-sm">
+                                <h3 className="font-semibold text-lg mb-4 flex items-center gap-2">
+                                    <span className="material-symbols-outlined text-primary">bolt</span> Acciones Rápidas
+                                </h3>
+                                <div className="flex flex-col gap-3">
+                                    <button onClick={() => navigate('/new-audit')} className="w-full py-4 px-lg bg-primary text-on-primary rounded-lg font-bold flex items-center justify-between hover:bg-primary-container transition-all active:scale-95 group">
+                                        <span className="flex items-center gap-3">
+                                            <span className="material-symbols-outlined">upload_file</span> Subir Auditoría
+                                        </span>
+                                        <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                    </button>
+                                    <button onClick={() => navigate('/resources')} className="w-full py-4 px-lg bg-white border-2 border-primary text-primary rounded-lg font-bold flex items-center justify-between hover:bg-primary-fixed-dim/10 transition-all active:scale-95 group">
+                                        <span className="flex items-center gap-3">
+                                            <span className="material-symbols-outlined">library_books</span> Ver Recursos
+                                        </span>
+                                        <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="bg-white border border-outline-variant rounded-xl flex-1 shadow-sm overflow-hidden flex flex-col">
+                                <div className="px-lg py-md border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+                                    <h3 className="font-semibold text-lg">Últimas Actualizaciones</h3>
+                                    <span className="material-symbols-outlined text-on-surface-variant text-sm cursor-pointer">refresh</span>
+                                </div>
+                                <div className="p-lg flex flex-col gap-6 flex-1 overflow-y-auto">
+                                    <div className="flex gap-4">
+                                        <div className="w-10 h-10 shrink-0 rounded-full bg-primary-fixed-dim/20 flex items-center justify-center"><span className="material-symbols-outlined text-primary">notifications_active</span></div>
+                                        <div><p className="text-sm font-bold mb-1">Nuevo Manual de Auditoría 2024</p><p className="text-xs text-on-surface-variant line-clamp-2">Se ha actualizado la guía nacional para el Q3...</p><span className="text-[10px] text-outline mt-1 block">Hace 2 horas</span></div>
+                                    </div>
+                                    <div className="flex gap-4">
+                                        <div className="w-10 h-10 shrink-0 rounded-full bg-secondary-container/20 flex items-center justify-center"><span className="material-symbols-outlined text-secondary">campaign</span></div>
+                                        <div><p className="text-sm font-bold mb-1">Lima alcanza puntaje perfecto</p><p className="text-xs text-on-surface-variant line-clamp-2">Completado el 100% por segundo mes consecutivo.</p><span className="text-[10px] text-outline mt-1 block">Ayer, 4:15 PM</span></div>
+                                    </div>
+                                </div>
+                                <Link to="/news" className="p-4 text-center text-xs font-bold text-primary hover:bg-surface-container transition-colors border-t border-outline-variant">Ver todas las noticias</Link>
+                            </div>
+                        </div>
+                    </div>
+                    <footer className="mt-xl pt-lg border-t border-outline-variant flex justify-between items-center text-on-surface-variant">
+                        <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+                            <span className="text-[10px] font-bold">Operational Status: All Systems Optimal</span>
+                        </div>
+                        <p className="text-[10px] font-bold">© 2024 EFB HUB PERÚ - Versión 2.4.1</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const CommitteeProfilePage = () => {
+            return (
+                <div className="ml-[280px] pt-16 min-h-screen p-margin-desktop">
+                    <nav className="flex items-center gap-2 mb-lg text-on-surface-variant">
+                        <span className="text-xs">National</span>
+                        <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+                        <span className="text-xs">Committees</span>
+                        <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+                        <span className="text-xs text-primary font-bold">LC Lima Profile</span>
+                    </nav>
+                    <header className="mb-xl flex justify-between items-end">
+                        <div>
+                            <h2 className="text-3xl font-bold text-primary leading-tight">LC Lima Committee</h2>
+                            <p className="text-lg text-on-surface-variant">Performance & Compliance Governance Profile</p>
+                        </div>
+                        <div className="flex gap-3">
+                            <button className="px-lg py-sm bg-surface-container-high text-on-surface rounded-lg border border-outline-variant text-xs font-bold hover:bg-surface-dim transition-all flex items-center gap-2">
+                                <span className="material-symbols-outlined text-[18px]">download</span> Export PDF
+                            </button>
+                            <button className="px-lg py-sm bg-primary text-on-primary rounded-lg text-xs font-bold hover:opacity-90 transition-all flex items-center gap-2">
+                                <span className="material-symbols-outlined text-[18px]">edit</span> Manage Settings
+                            </button>
+                        </div>
+                    </header>
+
+                    <div className="bento-grid">
+                        <div className="col-span-12 lg:col-span-8 flex flex-wrap gap-4">
+                            {[
+                                { label: 'Global Score', val: '95%', icon: 'trending_up', color: 'primary', animate: true },
+                                { label: 'Finance', val: '98%', icon: 'account_balance', color: 'secondary' },
+                                { label: 'Audit Compliance', val: '90%', icon: 'fact_check', color: 'tertiary' }
+                            ].map((s, i) => (
+                                <div key={i} className="flex-1 glass-card p-lg rounded-xl flex items-center justify-between min-w-[200px]">
+                                    <div>
+                                        <p className="text-[10px] text-on-surface-variant uppercase tracking-wider mb-1">{s.label}</p>
+                                        <h3 className={`text-2xl font-bold text-${s.color}`}>{s.val}</h3>
+                                    </div>
+                                    <div className={`w-12 h-12 rounded-full ${s.animate ? 'border-4 border-primary/20 border-t-primary animate-[spin_3s_linear_infinite]' : 'bg-' + s.color + '-container/30'} flex items-center justify-center`}>
+                                        <span className={`material-symbols-outlined text-${s.color}`}>{s.icon}</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="col-span-12 lg:col-span-4 glass-card p-lg rounded-xl border-l-4 border-l-primary flex flex-col justify-center">
+                            <div className="flex items-start gap-3">
+                                <div className="bg-primary-container p-2 rounded-lg text-on-primary-container">
+                                    <span className="material-symbols-outlined">lightbulb</span>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold text-on-surface mb-1">Strategic Recommendation</h4>
+                                    <p className="text-sm italic text-on-surface-variant">"Asegurar que los comprobantes de mayo estén digitalizados para la auditoría trimestral."</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="col-span-12 lg:col-span-8 glass-card p-lg rounded-xl">
+                            <div className="flex justify-between items-center mb-lg">
+                                <h3 className="font-semibold text-on-surface">Evolution Graph</h3>
+                                <div className="flex gap-2"><span className="flex items-center gap-1 text-xs text-on-surface-variant"><span className="w-3 h-3 rounded-full bg-primary"></span> Monthly Score</span></div>
+                            </div>
+                            <div className="h-64 w-full relative flex items-end justify-between px-md pt-lg">
+                                {[120, 140, 160, 155, 180, 210].map((h, i) => (
+                                    <div key={i} className="group relative flex flex-col items-center gap-2 w-full">
+                                        <div className="w-12 bg-primary-fixed-dim rounded-t-lg transition-all group-hover:bg-primary" style={{height: h + 'px'}}></div>
+                                        <span className="text-[10px] text-on-surface-variant">{['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'][i]}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="col-span-12 lg:col-span-4 glass-card p-lg rounded-xl flex flex-col">
+                            <h3 className="font-semibold text-on-surface mb-lg">Committee Repository</h3>
+                            <div className="flex flex-col gap-3">
+                                {[
+                                    { name: 'Audit_Report_Q1_Lima.pdf', size: '2.4 MB', icon: 'picture_as_pdf', color: 'red' },
+                                    { name: 'Budget_Planning_2024.xlsx', size: '1.1 MB', icon: 'description', color: 'blue' }
+                                ].map((f, i) => (
+                                    <div key={i} className="flex items-center gap-4 p-3 rounded-lg hover:bg-surface-container transition-all border border-transparent hover:border-outline-variant cursor-pointer">
+                                        <div className={`bg-${f.color}-50 p-2 rounded-lg text-${f.color}-700`}><span className="material-symbols-outlined">{f.icon}</span></div>
+                                        <div className="flex-1 overflow-hidden">
+                                            <p className="text-xs font-bold truncate">{f.name}</p>
+                                            <p className="text-[10px] text-on-surface-variant">{f.size} • Updated recently</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            <button className="mt-auto pt-4 text-primary text-xs font-bold hover:underline flex items-center gap-1">View full repository <span className="material-symbols-outlined text-[14px]">arrow_forward</span></button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ResourcesPage = () => {
+            return (
+                <div className="ml-[280px] pt-16 min-h-screen p-margin-desktop">
+                    <section className="space-y-sm mb-xl">
+                        <h2 className="text-3xl font-bold text-on-surface">Resources & News Center</h2>
+                        <p className="text-on-surface-variant text-lg max-w-2xl">Access essential financial documentation, policy updates, and training materials for EFB HUB PERÚ operations.</p>
+                    </section>
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+                        <div className="lg:col-span-8 space-y-lg">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
+                                {[
+                                    { title: 'FFSS - Financial Statements', icon: 'account_balance_wallet', count: '12 Files', color: 'secondary' },
+                                    { title: 'Templates & Forms', icon: 'description', count: '24 Files', color: 'primary' },
+                                    { title: 'Capacitaciones', icon: 'school', count: '8 Courses', color: 'tertiary' },
+                                    { title: 'Políticas de Sanciones', icon: 'gavel', count: 'Updated Oct', color: 'error' }
+                                ].map((cat, i) => (
+                                    <div key={i} className="p-lg bg-white border border-outline-variant rounded-xl hover:border-primary transition-all group cursor-pointer shadow-sm">
+                                        <div className="flex items-start justify-between mb-lg">
+                                            <div className={`w-12 h-12 bg-${cat.color}-container/30 text-${cat.color} rounded-lg flex items-center justify-center`}>
+                                                <span className="material-symbols-outlined text-3xl">{cat.icon}</span>
+                                            </div>
+                                            <span className="text-[10px] font-bold px-2 py-1 bg-surface-container rounded">{cat.count}</span>
+                                        </div>
+                                        <h4 className="font-bold text-on-surface group-hover:text-primary">{cat.title}</h4>
+                                        <p className="text-on-surface-variant text-xs mt-1">Institutional resources for regional auditing.</p>
+                                        <div className="mt-lg flex items-center text-primary font-bold text-sm">View documents <span className="material-symbols-outlined ml-1 text-sm">arrow_forward</span></div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="lg:col-span-4 space-y-lg">
+                            <h3 className="text-2xl font-bold text-on-surface">Latest News</h3>
+                            <article className="bg-white border border-outline-variant rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all group cursor-pointer">
+                                <div className="h-40 bg-surface-container overflow-hidden">
+                                    <img className="w-full h-full object-cover group-hover:scale-105 transition-transform" src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&q=80&w=800" alt="Finance"/>
+                                </div>
+                                <div className="p-lg space-y-sm">
+                                    <span className="px-2 py-0.5 bg-primary-container text-on-primary-container text-[10px] font-bold uppercase rounded">Auditorías</span>
+                                    <h4 className="font-bold text-on-surface group-hover:text-primary">Resultados de Auditoría Nacional 2023</h4>
+                                    <p className="text-on-surface-variant text-xs line-clamp-2">Incremento del 15% en el cumplimiento normativo entre los comités regionales...</p>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const DashboardPage = () => {
+            return (
+                <div className="ml-[280px] pt-24 px-margin-desktop min-h-screen">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-lg mb-xl">
+                        <div>
+                            <h2 className="text-3xl font-bold text-on-surface mb-xs">National Dashboard</h2>
+                            <p className="text-lg text-on-surface-variant">Real-time financial performance across all regional committees.</p>
+                        </div>
+                        <div className="flex items-center gap-sm bg-white p-2 border border-outline-variant rounded-xl shadow-sm">
+                            <select className="border-none bg-transparent text-xs font-bold focus:ring-0 p-2 text-on-surface"><option>All Regions</option></select>
+                            <button className="bg-primary text-on-primary px-4 py-2 rounded-lg text-xs font-bold hover:opacity-90 transition-opacity">Update View</button>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-12 gap-lg mb-xl">
+                        <div className="col-span-12 lg:col-span-8 bg-white border border-outline-variant rounded-xl p-lg h-[400px] flex flex-col">
+                            <h3 className="font-bold text-on-surface mb-2">Committee Finance Scores</h3>
+                            <div className="flex-1 flex items-end justify-between gap-4 pt-10">
+                                {[92, 85, 42, 78, 89, 58, 72, 65, 38].map((val, i) => (
+                                    <div key={i} className="flex-1 flex flex-col items-center group h-full justify-end">
+                                        <div 
+                                            className={`relative w-full rounded-t-lg transition-all duration-500 ${val > 60 ? 'bg-primary/20 group-hover:bg-primary/40' : 'bg-error/20 group-hover:bg-error/40'}`}
+                                            style={{height: val + '%'}}
+                                        >
+                                            <span className={`absolute -top-6 left-1/2 -translate-x-1/2 font-mono font-bold text-xs ${val > 60 ? 'text-primary' : 'text-error'}`}>{val}</span>
+                                        </div>
+                                        <span className="text-[10px] mt-2 text-on-surface-variant rotate-[-45deg] origin-top-left translate-x-2">{['Lima','Areq','UNA','Pac','Cat','Chi','Tru','Piu','Cus'][i]}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="col-span-12 lg:col-span-4 bg-white border border-outline-variant rounded-xl p-lg flex flex-col">
+                            <h3 className="font-bold text-on-surface mb-1">National Compliance Trend</h3>
+                            <p className="text-xs text-on-surface-variant mb-6">Past 6 months</p>
+                            <div className="flex-1 relative">
+                                <svg className="w-full h-full" viewBox="0 0 400 200">
+                                    <path className="text-primary" d="M0,160 Q100,140 200,80 T400,20" fill="none" stroke="currentColor" strokeWidth="3"></path>
+                                    <circle className="text-primary" cx="200" cy="80" fill="white" r="4" stroke="currentColor" strokeWidth="2"></circle>
+                                </svg>
+                            </div>
+                            <div className="mt-lg p-3 bg-surface-container-low rounded-lg border border-outline-variant flex items-center justify-between">
+                                <div><p className="text-[10px] text-on-surface-variant">Avg. Efficiency</p><p className="font-bold text-primary text-xl">82.4%</p></div>
+                                <div className="flex items-center text-secondary"><span className="material-symbols-outlined text-sm">arrow_upward</span><span className="font-bold text-sm">12%</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const AdminPanelPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="ml-[280px] pt-16 min-h-screen p-margin-desktop">
+                    <div className="flex justify-between items-end mb-xl">
+                        <div>
+                            <h2 className="text-3xl font-bold text-primary">Panel Administrativo</h2>
+                            <p className="text-lg text-on-surface-variant">Gestión centralizada de la red nacional.</p>
+                        </div>
+                        <div className="flex gap-3">
+                            <button onClick={() => navigate('/new-audit')} className="bg-primary text-white px-lg py-2 rounded-lg flex items-center gap-2 hover:bg-primary-container transition-all shadow-sm">
+                                <span className="material-symbols-outlined text-[20px]">add</span>
+                                <span className="text-[10px] font-bold uppercase">Nueva Auditoría</span>
+                            </button>
+                        </div>
+                    </div>
+                    <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+                        {[
+                            { title: 'Gestión de Comités', icon: 'groups', sub: '9 Sedes Activas', color: 'primary' },
+                            { title: 'Gestión de Auditorías', icon: 'analytics', sub: '88% Promedio', color: 'tertiary' },
+                            { title: 'Control de Subsanaciones', icon: 'rule', sub: '12 Pendientes', color: 'error' },
+                            { title: 'Repositorio de Recursos', icon: 'folder_open', sub: 'Shared Library', color: 'primary' },
+                            { title: 'Portal de Noticias', icon: 'newspaper', sub: 'Publicaciones', color: 'secondary' },
+                            { title: 'Gestión de Usuarios', icon: 'manage_accounts', sub: 'Accesos', color: 'tertiary' }
+                        ].map((mod, i) => (
+                            <div key={i} className="bg-white border border-outline-variant p-lg rounded-xl flex flex-col group hover:border-primary transition-all cursor-pointer shadow-sm">
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className={`p-3 bg-${mod.color}-container/20 text-${mod.color} rounded-lg`}>
+                                        <span className="material-symbols-outlined">{mod.icon}</span>
+                                    </div>
+                                    <span className="bg-surface-container-high px-2 py-1 rounded text-[10px] font-bold uppercase">{mod.sub}</span>
+                                </div>
+                                <h3 className="font-bold text-lg mb-2">{mod.title}</h3>
+                                <p className="text-xs text-on-surface-variant mb-6">Institutional module for administrative oversight.</p>
+                                <button className="mt-auto flex items-center gap-2 text-primary font-bold group-hover:gap-4 transition-all text-[10px] uppercase">Configurar <span className="material-symbols-outlined text-[16px]">arrow_forward</span></button>
+                            </div>
+                        ))}
+                    </section>
+                </div>
+            );
+        };
+
+        const NewAuditPage = () => {
+            const [status, setStatus] = useState('pending');
+            const navigate = useNavigate();
+
+            return (
+                <div className="ml-[280px] pt-16 min-h-screen p-margin-desktop">
+                    <nav className="flex items-center gap-2 text-[10px] font-bold mb-lg">
+                        <Link to="/admin" className="text-on-surface-variant hover:text-primary">Admin Panel</Link>
+                        <span className="material-symbols-outlined text-xs">chevron_right</span>
+                        <span className="text-on-surface">New Audit</span>
+                    </nav>
+                    <div className="mb-xl">
+                        <h2 className="text-3xl font-bold text-on-surface mb-2">Create New Audit</h2>
+                        <p className="text-lg text-on-surface-variant">Initialize a new financial compliance review.</p>
+                    </div>
+                    <div className="bg-white border border-outline-variant rounded-xl p-xl shadow-sm max-w-5xl">
+                        <form className="space-y-lg" onSubmit={(e) => { e.preventDefault(); alert('Audit Created!'); navigate('/admin'); }}>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
+                                <div className="space-y-xs">
+                                    <label className="text-[10px] font-bold text-on-surface-variant uppercase">Local Committee</label>
+                                    <select className="w-full border-outline-variant rounded-lg text-sm p-3 focus:ring-primary focus:border-primary">
+                                        <option>Select Committee</option>
+                                        <option>Lima</option><option>Arequipa</option>
+                                    </select>
+                                </div>
+                                <div className="space-y-xs">
+                                    <label className="text-[10px] font-bold text-on-surface-variant uppercase">Audit Period</label>
+                                    <input className="w-full border-outline-variant rounded-lg text-sm p-3 focus:ring-primary focus:border-primary" placeholder="e.g., Q1 2024" />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-lg">
+                                <div className="md:col-span-1 space-y-xs">
+                                    <label className="text-[10px] font-bold text-on-surface-variant uppercase">Score %</label>
+                                    <input className="w-full border-outline-variant rounded-lg text-sm p-3 font-mono" type="number" placeholder="0" />
+                                </div>
+                                <div className="md:col-span-3 space-y-xs">
+                                    <label className="text-[10px] font-bold text-on-surface-variant uppercase">Status Selection</label>
+                                    <div className="flex items-center gap-6 p-3">
+                                        {['pending', 'approved', 'adjustments'].map((s) => (
+                                            <label key={s} className="flex items-center gap-2 cursor-pointer capitalize text-sm">
+                                                <input type="radio" name="status" checked={status === s} onChange={() => setStatus(s)} className="text-primary"/> {s}
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="space-y-xs">
+                                <label className="text-[10px] font-bold text-on-surface-variant uppercase">Detailed Findings</label>
+                                <textarea className="w-full border-outline-variant rounded-lg text-sm p-3" rows="4" placeholder="Observations..."></textarea>
+                            </div>
+                            <div className="flex justify-end gap-4 border-t border-outline-variant pt-lg">
+                                <button type="button" onClick={() => navigate(-1)} className="px-lg py-2.5 border border-outline text-primary font-bold rounded-lg hover:bg-surface-container-low">Cancel</button>
+                                <button type="submit" className="px-xl py-2.5 bg-primary text-white font-bold rounded-lg hover:opacity-90 shadow-sm">Create Audit</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <div className="flex min-h-screen">
+                        <SideNavBar />
+                        <div className="flex-1 flex flex-col">
+                            <TopNavBar />
+                            <main className="flex-1">
+                                <Routes>
+                                    <Route path="/" element={<HomePage />} />
+                                    <Route path="/dashboard" element={<DashboardPage />} />
+                                    <Route path="/committees" element={<CommitteeProfilePage />} />
+                                    <Route path="/resources" element={<ResourcesPage />} />
+                                    <Route path="/news" element={<ResourcesPage />} />
+                                    <Route path="/admin" element={<AdminPanelPage />} />
+                                    <Route path="/new-audit" element={<NewAuditPage />} />
+                                </Routes>
+                            </main>
+                        </div>
+                    </div>
+                    {/* FAB Button for relevant screens */}
+                    <Link to="/new-audit" className="fixed bottom-lg right-lg w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all z-50 group">
+                        <span className="material-symbols-outlined">add</span>
+                        <span className="absolute right-16 bg-on-background text-surface px-3 py-1 rounded-lg text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">Add Finding</span>
+                    </Link>
+                </MemoryRouter>
+            );
+        };
+
+        const container = document.getElementById('root');
+        const root = createRoot(container);
+        root.render(<App />);
+
+    </script>
+</body>
+</html>
