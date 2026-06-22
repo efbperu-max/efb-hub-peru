@@ -15,6 +15,51 @@
     <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
     <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
 
+    <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyBSJJUiyZ7P_r7AHKXhSLV9iZETI0MT6Uo",
+  authDomain: "efb-hub-peru26.firebaseapp.com",
+  databaseURL: "https://efb-hub-peru26-default-rtdb.firebaseio.com",
+  projectId: "efb-hub-peru26",
+  storageBucket: "efb-hub-peru26.firebasestorage.app",
+  messagingSenderId: "996655127636",
+  appId: "1:996655127636:web:a874e5feb9d6ef1479e1c1"
+};
+
+  const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.db = db;
+
+console.log("Firebase conectado");
+
+import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+async function testFirebase() {
+  try {
+    const querySnapshot = await getDocs(
+      collection(db, "committees")
+    );
+
+    console.log("COMMITTEES:");
+
+    querySnapshot.forEach((doc) => {
+      console.log(doc.id, doc.data());
+    });
+
+  } catch(error) {
+    console.error(error);
+  }
+}
+
+setTimeout(() => {
+  testFirebase();
+}, 2000);
+</script>
+
     <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
